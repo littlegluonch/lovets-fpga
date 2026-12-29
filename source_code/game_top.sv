@@ -1,7 +1,6 @@
 `include "game_config.svh"
 
-// EZHIK_3_8 — баланс щитов, листьев и сердечек.
-// Игра на рекорд без конца. Интерфейс lab_top сохранён.
+// Игровая логика «Ловца».
 module game_top #(
     parameter clk_mhz = 50,
               pixel_mhz = 25,
@@ -25,10 +24,10 @@ module game_top #(
     output [15:0] score_bcd_out
 );
     localparam integer HUD_H = 52, GROUND_H = 40;
-    localparam integer HEDGE_W = 64, HEDGE_H = 48, ITEM_W = 32, ITEM_H = 32;
-    localparam integer HEDGE_Y = screen_height - GROUND_H - HEDGE_H;
+    localparam integer PLAYER_W = 64, PLAYER_H = 48, ITEM_W = 32, ITEM_H = 32;
+    localparam integer PLAYER_Y = screen_height - GROUND_H - PLAYER_H;
     localparam integer ITEM_BOTTOM = screen_height - GROUND_H - ITEM_H;
-    localparam integer MAX_PLAYER_X = screen_width-HEDGE_W;
+    localparam integer MAX_PLAYER_X = screen_width-PLAYER_W;
     localparam integer TCW = (tick_cycles > 1) ? $clog2(tick_cycles) : 1;
 
     reg [TCW-1:0] tick_counter;
@@ -102,8 +101,7 @@ module game_top #(
     reg [15:0] score, best_score;
     reg [13:0] score_binary;
 
-    // Старые пороги уровней: 20, 50, 100 и 200 очков.
-    // Уровень зависит только от текущего счёта, без ожидания 45 секунд.
+    // Пороги уровней: 20, 50, 100 и 200 очков.
     wire [2:0] level = (score >= 16'h0200) ? 3'd5 :
                        (score >= 16'h0100) ? 3'd4 :
                        (score >= 16'h0050) ? 3'd3 :
@@ -216,10 +214,10 @@ module game_top #(
     genvar g;
     generate for(g=0;g<4;g=g+1) begin: collisions
         assign hit[g]=(delay_ticks[g]==0) &&
-            ({1'b0,item_x[g]} < ({1'b0,player_x}+HEDGE_W-4)) &&
+            ({1'b0,item_x[g]} < ({1'b0,player_x}+PLAYER_W-4)) &&
             (({1'b0,item_x[g]}+ITEM_W-4) > ({1'b0,player_x}+4)) &&
-            ({1'b0,item_y[g]} < HEDGE_Y+HEDGE_H-4) &&
-            (({1'b0,item_y[g]}+ITEM_H-4) > HEDGE_Y+4);
+            ({1'b0,item_y[g]} < PLAYER_Y+PLAYER_H-4) &&
+            (({1'b0,item_y[g]}+ITEM_H-4) > PLAYER_Y+4);
     end endgenerate
     // Гнилые яблоки могут появляться в двух независимых потоках.
     wire bad_catch_1=hit[1] && item_type[1]==BAD;
@@ -254,7 +252,7 @@ module game_top #(
     integer i;
     always @(posedge clk or posedge rst)
         if(rst) begin
-            player_x <= (screen_width-HEDGE_W)/2;
+            player_x <= (screen_width-PLAYER_W)/2;
             lives<=3; score<=0; best_score<=0; score_binary<=0;
             game_over<=0; started<=0; paused<=0; new_record<=0;
             slow_ticks<=0;
@@ -266,7 +264,7 @@ module game_top #(
             for(i=0;i<4;i=i+1) item_y[i]<=HUD_H+2;
             delay_ticks[0]<=0; delay_ticks[1]<=105; delay_ticks[2]<=75; delay_ticks[3]<=210;
         end else if(restart_press) begin
-            player_x <= (screen_width-HEDGE_W)/2;
+            player_x <= (screen_width-PLAYER_W)/2;
             lives<=3; score<=0; score_binary<=0;
             game_over<=0; started<=1; paused<=0; new_record<=0;
             slow_ticks<=0;
@@ -327,7 +325,7 @@ module game_top #(
                         end
                         3:begin
                             item_x[i]<=spawn_x(random[13:5]);
-                            // Щиты теперь так же редки, как сердца.
+                            // Вероятности: 25% щитов, 25% сердечек, 50% листьев.
                             item_type[i]<=pick_bonus_or_leaf(random[1:0]);
                             delay_ticks[i]<=110+random[15:9];
                         end

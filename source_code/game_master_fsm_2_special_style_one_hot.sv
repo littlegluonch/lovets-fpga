@@ -27,7 +27,7 @@ module game_master_fsm_2_special_style_one_hot
     input      end_of_game_timer_running
 );
 
-    // Using one-hot
+    // Кодирование состояний одним активным битом.
 
     localparam STATE_START  = 0,
                STATE_AIM    = 1,
@@ -134,8 +134,7 @@ module game_master_fsm_2_special_style_one_hot
 
         state [STATE_END]:
         begin
-            // TODO: Investigate why it needs collision detection here
-            // and not in previous state
+            // Проверка столкновения в текущем состоянии.
 
             if (collision)
                 d_game_won = 1'b1;

@@ -100,9 +100,7 @@ module game_sprite_display
 
     //------------------------------------------------------------------------
 
-    // Here we assume that SPRITE_WIDTH == 8 and ERGB_WIDTH == 4
-    // TODO: instantiate here a more generic mux that is handled by all
-    // synthesis tools well
+    // Для спрайтов шириной 8 пикселей и цвета разрядности 4.
 
     wire [2:0] row_index    = y_pixel_minus_sprite [2:0];
     wire [2:0] column_index = x_pixel_minus_sprite [2:0];

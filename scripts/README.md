@@ -48,36 +48,13 @@ The first menu is sorted by the derived board names, so `de0_nano` precedes
 `de0_nano_soc`. Variants retain directory-name order. Names alone build the menu,
 without reading pin constraints or requiring installed EDA tools.
 
-The current 113 eligible directory choices appear in 53 board/family groups.
+The menu lists the board configurations present in the project.
 `fpga_board_selection` retains its flat format: the selected configuration's
 original name is uncommented and other eligible choices are commented. Display
 annotations and first-level markers never enter the saved name or toolchain
 dispatch.
 
-Run the menu tests without installing EDA tools:
-
-```sh
-python3 -B scripts/tests/test_board_menu.py
-```
-
-The tests run the actual setup script in temporary repositories with empty board
-directories and stubbed EDA setup functions. Independent expected results come
-from the board catalog plus explicit family and ECP5 naming rules. They check
-all retained configurations, exact saved files, toolchains, menu traversal,
-aliases, filtering, decimal input, locale independence, sort discovery, caller
-state, retries, cancellation, saved choices, and file-driven hackathon overrides.
-Platform-branch tests on Linux emulate `OSTYPE`; they are not native Windows or
-macOS verification.
-
-To compare retained selections with the original flat menu:
-
-```sh
-git show c055dfe3:scripts/steps/00_setup.source_bash > /tmp/bgm-flat-board-setup.source_bash
-python3 -B scripts/tests/test_board_menu.py --baseline /tmp/bgm-flat-board-setup.source_bash
-```
-
-The baseline check accounts for the intentionally hidden entries in the new
-selection file while requiring the same selected identifier and toolchain.
+The full test suite is available in the [upstream project](https://github.com/chipdesignschool/basics-graphics-music/tree/main/scripts/tests).
 
 ## Choosing Quartus
 
@@ -135,12 +112,6 @@ The warning recommends relocating the installation. Quoting keeps discovery
 safe, but cannot make Quartus support a path that its own tools reject.
 See [Altera's installation-path requirements](https://docs.altera.com/r/docs/683472/26.1/altera-fpga-software-installation-and-licensing/selecting-the-installation-path).
 
-Run the isolated regression suite without Quartus installed:
-
-```sh
-python3 scripts/tests/test_quartus_discovery.py
-```
-
 ## Icarus Verilog source lists
 
 When `02_simulate_rtl.bash` selects Icarus Verilog, it checks for
@@ -181,12 +152,6 @@ without falling back to discovery or running an old `a.out`.
 Without `sv_file_list.f`, the script retains its original source globs:
 lab `*.sv`, `labs/common/*.sv`, `peripherals/*.sv`, then lab `*.v`.
 The existing Questa selection is unchanged.
-
-Run the regression tests with Bash, Python 3, `iverilog`, and `vvp` installed:
-
-```sh
-python3 -B scripts/tests/test_icarus_file_list.py
-```
 
 ## Strict Bash settings
 

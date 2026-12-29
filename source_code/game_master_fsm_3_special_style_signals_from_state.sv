@@ -124,7 +124,7 @@ module game_master_fsm_3_special_style_signals_from_state
 
     always_comb
     begin
-        n_state = 6'bx;  // For debug and "don't care" directive for synthesis
+        n_state = 6'bx;  // Неопределённое состояние для отладки и синтеза.
 
         case (state)
 

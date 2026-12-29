@@ -2,8 +2,8 @@
 
 module game_sprite_control
 #(
-    parameter DX_WIDTH      = 2,  // X speed width in bits
-              DY_WIDTH      = 2,  // Y speed width in bits
+    parameter DX_WIDTH      = 2,  // Разрядность скорости по X
+              DY_WIDTH      = 2,  // Разрядность скорости по Y
 
               screen_width  = 640,
               screen_height = 480,
@@ -61,7 +61,7 @@ module game_sprite_control
         end
         else if (sprite_enable_update && strobe_to_update_xy)
         begin
-            // Add with signed-extended dx and dy
+            // Сложение со знаковым расширением dx и dy.
 
             x <= x + { { w_x - DX_WIDTH { dx [DX_WIDTH - 1] } }, dx };
             y <= y + { { w_y - DY_WIDTH { dy [DY_WIDTH - 1] } }, dy };

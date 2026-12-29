@@ -1,4 +1,4 @@
-// EZHIK_3_7 — исправлены силуэты ёлок.
+// Графика игры «Ловец».
 `include "game_config.svh"
 
 // Формирование цвета пикселя: комбинационная логика и выходной регистр VGA.
@@ -28,7 +28,7 @@ module game_mixer #(
     output reg [`GAME_RGB_WIDTH-1:0] rgb
 );
     localparam integer GROUND = screen_height-40;
-    localparam integer HEDGE_Y = GROUND-48;
+    localparam integer PLAYER_Y = GROUND-48;
 
     // Русский шрифт 5×7: кодировка CP1251; цифры и пробелы — ASCII.
     function [34:0] glyph(input [7:0] c);
@@ -120,7 +120,7 @@ module game_mixer #(
         end
     endfunction
 
-    function [3:0] hedgehog_pixel(input integer sx,sy);
+    function [3:0] player_pixel(input integer sx,sy);
         reg [63:0] row;
         begin
             row = 0;
@@ -140,8 +140,8 @@ module game_mixer #(
                     11: row = 64'h000ff0000ff00000;
                     default: row = 0;
                 endcase
-                hedgehog_pixel = row[(15-sx)*4 +: 4];
-            end else hedgehog_pixel=0;
+                player_pixel = row[(15-sx)*4 +: 4];
+            end else player_pixel=0;
         end
     endfunction
 
@@ -286,9 +286,9 @@ module game_mixer #(
     wire [w_y:0] oy0={1'b0,pixel_y}-{1'b0,item0_y}, oy1={1'b0,pixel_y}-{1'b0,item1_y},
                   oy2={1'b0,pixel_y}-{1'b0,item2_y}, oy3={1'b0,pixel_y}-{1'b0,item3_y};
     wire [w_x:0] hx={1'b0,pixel_x}-{1'b0,player_x};
-    wire [w_y:0] hy={1'b0,pixel_y}-HEDGE_Y;
-    // Бит выбора высоты берётся из ТОЙ ЖЕ смещённой координаты,
-    // что и локальный X переднего дерева: границы больше не расходятся.
+    wire [w_y:0] hy={1'b0,pixel_y}-PLAYER_Y;
+    // Высота и локальная координата переднего дерева определяются
+    // по одной смещённой координате X.
     wire [7:0] near_tree_pos = pixel_x[7:0] + 8'd50;
     integer px,py,dx,dy;
     reg [4:0] color;
@@ -330,7 +330,7 @@ module game_mixer #(
         if(item3_visible && ox3<32 && oy3<32) begin art_type=item3_type; art_sx=ox3[4:2]; art_sy=oy3[4:2]; end
 
         if(hx<64 && hy<48 && (blink_ticks==0 || !blink_ticks[3])) begin
-            sprite_color=hedgehog_pixel(facing_left?(15-hx[5:2]):hx[5:2],hy[5:2]);
+            sprite_color=player_pixel(facing_left?(15-hx[5:2]):hx[5:2],hy[5:2]);
             if(sprite_color!=0) begin
                 art_type=15;
                 if(slow_ticks!=0 && sprite_color==4'h6) color=4'hd;
@@ -338,14 +338,14 @@ module game_mixer #(
             end
         end
         // Очки над пойманным предметом поднимаются по мере убывания таймера.
-        if(popup_ticks!=0 && py>=HEDGE_Y-60+popup_ticks && py<HEDGE_Y-46+popup_ticks) begin
+        if(popup_ticks!=0 && py>=PLAYER_Y-60+popup_ticks && py<PLAYER_Y-46+popup_ticks) begin
             if(popup_bcd[7:4]==0) begin
                 message={8'h2b,4'h3,popup_bcd[3:0]}; message_count=2;
             end else begin
                 message={8'h2b,4'h3,popup_bcd[7:4],4'h3,popup_bcd[3:0]}; message_count=3;
             end
             if(px>=popup_x+8 && px<popup_x+62) begin color=0; art_type=15; end
-            text_x=popup_x+12; text_y=HEDGE_Y-60+popup_ticks; text_color=4'hb;
+            text_x=popup_x+12; text_y=PLAYER_Y-60+popup_ticks; text_color=4'hb;
         end
 
         if(py>=GROUND+10) begin

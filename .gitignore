@@ -1,0 +1,12 @@
+# Результаты сборки и моделирования
+**/run/
+fpga_board_selection
+*.sof
+*.pof
+*.vcd
+*.wlf
+*.log
+*.pyc
+__pycache__/
+.DS_Store
+Thumbs.db

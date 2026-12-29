@@ -80,7 +80,7 @@ module tb;
             sw  <= $urandom ();
         end
 
-        // To change only one key
+        // Меняем состояние только одной кнопки.
 
         key <= '0;
 

@@ -1,4 +1,4 @@
-// EZHIK_3_4 — вывод текущего счёта на индикатор платы Omdazz
+// Подключение игрового модуля к периферии платы.
 `include "config.svh"
 `include "game_config.svh"
 
